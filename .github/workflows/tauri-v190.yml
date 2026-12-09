@@ -1,0 +1,75 @@
+name: Build Tauri Windows v1.9.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-tauri-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: build/tauri-v1.9.0
+          path: source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install NSIS
+        run: choco install nsis --no-progress -y
+      - name: Install Tauri CLI
+        run: npm install
+        working-directory: source/tauri-v1.9.0
+      - name: Build unsigned Tauri installer
+        run: npm run tauri -- build --bundles nsis
+        working-directory: source/tauri-v1.9.0
+      - name: Verify installer exists
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem source/tauri-v1.9.0/src-tauri/target/release/bundle/nsis -Filter '*.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'Tauri NSIS installer was not produced.' }
+          "EXE=$($exe.FullName)" >> $env:GITHUB_ENV
+      - name: Scan installer with Microsoft Defender
+        shell: pwsh
+        run: |
+          $scanStarted = Get-Date
+          Start-MpScan -ScanType CustomScan -ScanPath $env:EXE
+          $hits = Get-MpThreatDetection | Where-Object { $_.InitialDetectionTime -ge $scanStarted -and ($_.Resources -join ';') -like "*$env:EXE*" }
+          if ($hits) { $hits | Format-List *; throw 'Microsoft Defender reported a detection for the generated installer.' }
+          'Microsoft Defender scan: no detections.' | Set-Content source/tauri-v1.9.0/README-WINDOWS-v1.9.0.txt -Encoding utf8
+      - name: Smoke test Tauri app startup
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem source/tauri-v1.9.0/src-tauri/target/release -Filter '*.exe' | Where-Object { $_.FullName -notmatch '\\bundle\\' } | Select-Object -First 1
+          if (-not $exe) { throw 'Tauri application executable was not produced.' }
+          $proc = Start-Process -FilePath $exe.FullName -PassThru
+          Start-Sleep -Seconds 12
+          $proc.Refresh()
+          if ($proc.HasExited) { throw "Tauri application exited during startup (code $($proc.ExitCode))." }
+          $null = $proc.CloseMainWindow()
+          Start-Sleep -Seconds 3
+          $proc.Refresh()
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          'Windows startup smoke test: passed.' | Add-Content source/tauri-v1.9.0/README-WINDOWS-v1.9.0.txt -Encoding utf8
+      - name: Add release security note
+        shell: pwsh
+        run: |
+          $content = Get-Content source/tauri-v1.9.0/README-WINDOWS-v1.9.0.txt -Raw
+          $content += "`r`nO instalador não foi assinado digitalmente; a verificação do Microsoft Defender não relatou detecções para este arquivo.`r`n"
+          Set-Content source/tauri-v1.9.0/README-WINDOWS-v1.9.0.txt $content -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dino-Crawler-v1.9.0-Tauri-Windows-x64
+          path: |
+            source/tauri-v1.9.0/src-tauri/target/release/bundle/nsis/*.exe
+            source/tauri-v1.9.0/README-WINDOWS-v1.9.0.txt
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish Tauri installer and README to v1.9.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.9.0
+          files: |
+            source/tauri-v1.9.0/src-tauri/target/release/bundle/nsis/*.exe
+            source/tauri-v1.9.0/README-WINDOWS-v1.9.0.txt
+          fail_on_unmatched_files: true
