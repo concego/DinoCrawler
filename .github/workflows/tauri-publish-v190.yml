@@ -1,0 +1,29 @@
+name: Publish verified Tauri Windows v1.9.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified Tauri build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Dino-Crawler-v1.9.0-Tauri-Windows-x64
+          run-id: 48342229351
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release-files
+      - name: Verify exact installer and README hashes
+        run: |
+          printf '%s  %s\n' 'd639a6693e5e6839802f7af9fe3a3ab4bda8db89c99ee5fdd2b7e772506192a3' 'release-files/src-tauri/target/release/bundle/nsis/Dino Crawler_1.9.0_x64-setup.exe' | sha256sum --check
+          printf '%s  %s\n' '8ac66f6414021d6bed99c0f13bff30937d6b74300135949686f6a1399aa27386' 'release-files/README-WINDOWS-v1.9.0.txt' | sha256sum --check
+      - name: Attach verified installer and README to v1.9.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.9.0
+          files: |
+            release-files/src-tauri/target/release/bundle/nsis/Dino Crawler_1.9.0_x64-setup.exe
+            release-files/README-WINDOWS-v1.9.0.txt
+          fail_on_unmatched_files: true
