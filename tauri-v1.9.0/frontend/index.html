@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dino Crawler</title>
+    <meta name="description" content="Roguelike ASCII acessível — GMTK Game Jam 2026. Colete 5 peças e escape do Cretáceo. Jogável por cegos e videntes em pé de igualdade.">
+    <meta name="author" content="Eu Concego Jogar (ECJ)">
+    <meta name="theme-color" content="#00ff00">
+    <meta property="og:title" content="Dino Crawler">
+    <meta property="og:description" content="Roguelike ASCII acessível — GMTK Game Jam 2026. Colete 5 peças e escape do Cretáceo.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://concego.github.io/DinoCrawler/">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon192.png">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <audio id="menu-music" src="audio/menu-metal-energetic.ogg" loop preload="auto" aria-hidden="true"></audio>
+    <audio id="valley-ambience" src="audio/forest-ambience.mp3" loop preload="auto" aria-hidden="true"></audio>
+    <audio id="valley-music" src="audio/jungle-music.ogg" loop preload="auto" aria-hidden="true"></audio>
+    <audio id="rex-tension" src="audio/rex-tension.ogg" loop preload="auto" aria-hidden="true"></audio>
+
+    <div id="ui-layer">
+        <!-- Tela de Idioma -->
+        <div id="screen-lang" class="screen active-screen">
+            <h1>DINO CRAWLER</h1>
+            <button class="menu-btn" onclick="setLang('pt')">Português (Brasil)</button>
+            <button class="menu-btn" onclick="setLang('en')">English</button>
+            <button class="menu-btn" onclick="setLang('fr')">Français</button>
+        </div>
+
+        <!-- Menu Principal -->
+        <div id="screen-menu" class="screen">
+            <p id="start-error" role="alert" hidden></p>
+            <h1 id="menu-title">DINO CRAWLER</h1>
+            <button class="menu-btn" onclick="startGame();" id="btn-start">Iniciar Jogo</button>
+            <button class="menu-btn" onclick="openHelp('screen-menu')" id="btn-help">Ajuda e Legenda</button>
+            <button class="menu-btn" onclick="playSfx('open', 0.45); showScreen('screen-lore')" id="btn-lore">Lore (História)</button>
+            <button class="menu-btn" onclick="playSfx('open', 0.45); openGallery()" id="btn-gallery">Galeria</button>
+            <button class="menu-btn" onclick="playSfx('open', 0.45); showScreen('screen-credits')" id="btn-credits">Créditos</button>
+            <button class="menu-btn" onclick="playSfx('back', 0.75); showScreen('screen-lang')" id="btn-back-lang">Mudar Idioma</button>
+        </div>
+
+        <!-- Tela de Ajuda -->
+        <div id="screen-help" class="screen">
+            <h1 id="help-title">Ajuda e Legenda</h1>
+            <div id="help-intro" class="lore-text"></div>
+            <button class="menu-btn" onclick="openHowTo('screen-help')" id="btn-help-how-to">Como Jogar</button>
+            <button class="menu-btn" onclick="openMapLegend('screen-help')" id="btn-help-legend">Legenda do Mapa</button>
+            <button class="menu-btn" onclick="closeHelp()" id="btn-help-back">Voltar</button>
+        </div>
+
+        <!-- Tela de Legenda do Mapa -->
+        <div id="screen-map-legend" class="screen">
+            <h1 id="legend-title">Legenda do Mapa</h1>
+            <div id="legend-content" class="lore-text"></div>
+            <button class="menu-btn" onclick="closeMapLegend()" id="btn-legend-back">Voltar</button>
+        </div>
+
+        <!-- Tela de Como Jogar -->
+        <div id="screen-how-to" class="screen">
+            <h1 id="how-to-title">Como Jogar</h1>
+            <div id="how-to-content" class="lore-text"></div>
+            <button class="menu-btn" onclick="closeHowTo()" id="btn-how-to-back">Voltar</button>
+        </div>
+
+        <!-- Tela de Lore -->
+        <div id="screen-lore" class="screen">
+            <h1 id="lore-title">A Lore</h1>
+            <div id="lore-content" class="lore-text"></div>
+            <button class="menu-btn" onclick="playSfx('back', 0.75); showScreen('screen-menu')" id="btn-lore-back">Voltar</button>
+        </div>
+
+        <!-- Tela de Créditos -->
+        <div id="screen-credits" class="screen">
+            <h1 id="credits-title">Créditos</h1>
+            <div id="credits-content" class="lore-text">
+            </div>
+            <button class="menu-btn" onclick="playSfx('back', 0.75); showScreen('screen-menu')" id="btn-credits-back">Voltar</button>
+        </div>
+
+        <!-- Tela de Galeria -->
+        <div id="screen-gallery" class="screen">
+            <h1 id="gallery-title">Galeria</h1>
+            <div class="gallery-tabs">
+                <button class="tab-btn active-tab" id="tab-bestiary" onclick="switchTab('bestiary')">Bestiário</button>
+                <button class="tab-btn" id="tab-achievements" onclick="switchTab('achievements')">Conquistas</button>
+            </div>
+            <div id="gallery-bestiary" class="gallery-grid"></div>
+            <div id="gallery-achievements" class="gallery-grid" style="display:none;"></div>
+            <button class="menu-btn" onclick="playSfx('back', 0.75); showScreen('screen-menu')" id="btn-gallery-back">Voltar</button>
+        </div>
+
+        <!-- Tela de Jogo -->
+        <div id="screen-game" class="screen game-screen">
+            <div class="game-layout">
+                <main class="game-main">
+                    <h2 id="status-title"><span aria-hidden="true">---[ </span><span id="status-title-label">Status</span><span aria-hidden="true"> ]---</span></h2>
+                    <div id="hud">
+                        <span><span id="hp-label">HP:</span> <span id="hp">120</span></span>
+                        <span><span id="o2-label">O2:</span> <span id="o2">100</span></span>
+                        <span><span id="parts-label">PEÇAS:</span> <span id="parts">0</span>/5</span>
+                        <span><span id="ammo-label">GRANADAS:</span> <span id="ammo">8</span></span>
+                        <span><span id="meat-label">ISCAS:</span> <span id="meat">0</span>/3</span>
+                        <span><span id="position-label">POSIÇÃO:</span> <span id="position">1, 1</span></span>
+                    </div>
+                    <h2 id="map-title"><span aria-hidden="true">---[ </span><span id="map-title-label">Mapa</span><span aria-hidden="true"> ]---</span></h2>
+                    <div id="game-container" aria-hidden="true"></div>
+                    <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"><span id="sr-a" aria-live="assertive" aria-atomic="true"></span><span id="sr-b" aria-live="assertive" aria-atomic="true"></span></div>
+                </main>
+
+                <aside class="game-log-panel">
+                    <button class="menu-btn" onclick="openHelp('screen-game')" id="btn-game-help">Ajuda e Legenda (T)</button>
+                    <h2 id="log-title"><span aria-hidden="true">---[ </span><span id="log-title-label">Log</span><span aria-hidden="true"> ]---</span></h2>
+                    <div id="log-footer" aria-live="off"></div>
+                    <div id="log" role="log" aria-label="Histórico de ações" aria-live="off" tabindex="0" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></div>
+                    <h2 id="weapons-title"><span aria-hidden="true">---[ </span><span id="weapons-title-label">Armas</span><span aria-hidden="true"> ]---</span></h2>
+                    <div id="weapon-selector">
+                        <button id="w-1" class="weapon-btn active-weapon" onclick="setWeapon(0)">[1. MACHETE *]</button>
+                        <button id="w-2" class="weapon-btn" onclick="setWeapon(1)">[2. TASER]</button>
+                        <button id="w-3" class="weapon-btn" onclick="setWeapon(2)">[3. GRANADA o]</button>
+                        <button id="w-4" class="weapon-btn" onclick="setWeapon(3)">[4. LASER (5)]</button>
+                    </div>
+                    <h2 id="controls-title"><span aria-hidden="true">---[ </span><span id="controls-title-label">Controles</span><span aria-hidden="true"> ]---</span></h2>
+                    <div id="controls">
+                        <div id="d-pad">
+                            <button id="btn-up" class="move-btn" onclick="aimMode?fireDirectional(0,-1):move(0,-1)">NORTE (↑)</button>
+                            <button id="btn-left" class="move-btn" onclick="aimMode?fireDirectional(-1,0):move(-1,0)">OESTE (←)</button>
+                            <button id="btn-right" class="move-btn" onclick="aimMode?fireDirectional(1,0):move(1,0)">LESTE (→)</button>
+                            <button id="btn-down" class="move-btn" onclick="aimMode?fireDirectional(0,1):move(0,1)">SUL (↓)</button>
+                        </div>
+                        <div class="action-controls">
+                            <button id="btn-scan" class="action-btn" onclick="scan()">SCAN [S] (<span id="scan-ammo">3</span>)</button>
+                            <button id="btn-fire" class="action-btn" onclick="aimMode?fireDirectional(0,0):enterAimMode()">DISPARAR (F)</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+        <div id="screen-end" class="screen game-end-screen" role="dialog" aria-modal="true" aria-labelledby="end-title">
+            <h1 id="end-title" tabindex="-1">Fuga Concluída!</h1>
+            <p id="end-message" role="status" aria-live="assertive"></p>
+            <div id="end-summary"></div>
+            <button class="menu-btn" id="btn-end-menu" onclick="playSfx('back',0.75); showScreen('screen-menu')">Voltar ao Menu Principal</button>
+        </div>
+    </div>
+
+    <script src="js/locales.js"></script>
+    <script src="js/gallery-data.js"></script>
+    <script src="js/game-state.js"></script>
+    <script src="js/gallery.js"></script>
+    <script src="js/interface.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/actions.js"></script>
+    <script src="js/accessibility.js"></script>
+    <script>
+        if ('serviceWorker' in navigator && location.pathname === '/DinoCrawler/') {
+            window.addEventListener('load', () => { navigator.serviceWorker.register('/DinoCrawler/sw.js').catch(() => {}); });
+        }
+    </script>
+</body>
+</html>
