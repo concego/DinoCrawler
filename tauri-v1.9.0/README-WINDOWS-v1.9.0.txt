@@ -1,9 +1,8 @@
-Dino Crawler v1.9.0 — Windows x64 portátil
-============================================
+Dino Crawler v1.9.0 — Windows x64 (Tauri)
 
-Este executável corresponde ao jogo v1.9.0, com francês, inglês e português do Brasil. Ele empacota a aplicação web modularizada com Electron.
+Este instalador contém o jogo v1.9.0 em português do Brasil, inglês e francês. Ele usa Tauri e requer o Microsoft Edge WebView2 Runtime.
 
-O arquivo não foi assinado digitalmente. Foi testado quanto à inicialização no Windows e verificado pelo Microsoft Defender; na verificação desta release, não foram detectados elementos maliciosos. O Windows ainda pode exibir um aviso de editor desconhecido por falta de assinatura.
+O instalador não tem assinatura digital; o Windows pode exibir um aviso de editor desconhecido. A verificação do instalador com o Microsoft Defender não identificou ameaças no momento do build. O aplicativo também passou por uma verificação automática de inicialização. Essas verificações não garantem ausência absoluta de software malicioso nem substituem um teste completo de acessibilidade e jogabilidade.
 
 Versão web: https://concego.github.io/DinoCrawler/
-Código-fonte: https://github.com/concego/DinoCrawler/tree/v1.9.0
+Código-fonte do jogo: https://github.com/concego/DinoCrawler/tree/v1.9.0

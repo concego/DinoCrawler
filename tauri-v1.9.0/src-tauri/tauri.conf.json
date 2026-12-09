@@ -28,6 +28,7 @@
       "nsis"
     ],
     "icon": [
+      "icons/icon.ico",
       "icons/icon.png"
     ],
     "shortDescription": "Dino Crawler v1.9.0",
@@ -41,6 +42,8 @@
           "French"
         ]
       }
-    }
+    },
+    "licenseFile": "LICENSE-EULA.txt",
+    "license": "LicenseRef-Dino-Crawler-Personal-Use"
   }
 }
