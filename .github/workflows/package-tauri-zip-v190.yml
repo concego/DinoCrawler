@@ -1,0 +1,113 @@
+name: Package Dino Crawler v1.9.0 Tauri ZIP
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified v1.9.0 installer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir package
+          gh release download v1.9.0 --repo concego/DinoCrawler --pattern 'Dino.Crawler_1.9.0_x64-setup.exe' --dir package
+          echo 'd639a6693e5e6839802f7af9fe3a3ab4bda8db89c99ee5fdd2b7e772506192a3  package/Dino.Crawler_1.9.0_x64-setup.exe' | sha256sum --check
+      - name: Write README in Portuguese, English and French
+        run: |
+          cat > package/README-WINDOWS-v1.9.0.txt <<'README'
+          DINO CRAWLER v1.9.0 — WINDOWS x64 (TAURI)
+          ============================================================
+
+          PORTUGUÊS (BRASIL)
+
+          Arquivos deste pacote
+          - Dino.Crawler_1.9.0_x64-setup.exe: instalador do Dino Crawler v1.9.0.
+          - Este README: instruções e informações de segurança em português, inglês e francês.
+
+          Instalação e execução
+          1. Execute o instalador e siga as instruções na tela. A instalação é feita para o usuário atual do Windows.
+          2. O jogo usa o Microsoft Edge WebView2 Runtime. Se ele não estiver disponível no computador, instale o runtime oficial da Microsoft e execute o instalador novamente.
+          3. Abra Dino Crawler pelo atalho ou pelo menu Iniciar.
+          4. Escolha Português (Brasil), English ou Français no menu de idioma.
+
+          Desinstalação
+          Desinstale Dino Crawler em Configurações do Windows > Aplicativos > Aplicativos instalados. A desinstalação remove o aplicativo; dados de jogo salvos pelo navegador WebView podem permanecer no perfil do Windows.
+
+          Segurança e assinatura
+          Este instalador não tem assinatura digital; o Windows pode exibir um aviso de editor desconhecido. O instalador foi verificado com Microsoft Defender durante o build, sem ameaças identificadas naquela verificação, e o aplicativo passou por um teste automático de inicialização. O usuário também confirmou que testou a versão e que tudo funciona como esperado. Essas verificações e esse teste não constituem garantia absoluta de segurança nem substituem testes em todas as configurações de Windows.
+
+          O jogo e a interface oferecem suporte a português do Brasil, inglês e francês. A versão Windows foi empacotada com Tauri. Não foram incluídos o código-fonte nem arquivos de instalação adicionais neste ZIP.
+
+          Jogue pela web: https://concego.github.io/DinoCrawler/
+          Código-fonte: https://github.com/concego/DinoCrawler/tree/v1.9.0
+          Release: https://github.com/concego/DinoCrawler/releases/tag/v1.9.0
+          Contato: euconcego@gmail.com
+
+          ------------------------------------------------------------
+
+          ENGLISH
+
+          Files in this package
+          - Dino.Crawler_1.9.0_x64-setup.exe: installer for Dino Crawler v1.9.0.
+          - This README: instructions and security information in Portuguese, English and French.
+
+          Installation and launch
+          1. Run the installer and follow the on-screen instructions. It installs for the current Windows user.
+          2. The game uses the Microsoft Edge WebView2 Runtime. If it is not available on your computer, install the official Microsoft runtime and run the installer again.
+          3. Launch Dino Crawler from its shortcut or the Start menu.
+          4. Choose Português (Brasil), English, or Français from the language menu.
+
+          Uninstallation
+          Uninstall Dino Crawler under Windows Settings > Apps > Installed apps. The application is removed; game data saved by the WebView browser may remain in your Windows profile.
+
+          Security and signing
+          This installer is not digitally signed, so Windows may show an unknown publisher warning. Microsoft Defender scanned the installer during the build and reported no threats in that scan; the application also passed an automated startup check. The user has additionally confirmed testing the game and that it works as expected. These checks and that test are not an absolute security guarantee and do not replace testing on every Windows configuration.
+
+          The game and interface support Brazilian Portuguese, English, and French. The Windows application is packaged with Tauri. Source code and additional installation files are not included in this ZIP.
+
+          Play on the web: https://concego.github.io/DinoCrawler/
+          Source code: https://github.com/concego/DinoCrawler/tree/v1.9.0
+          Release: https://github.com/concego/DinoCrawler/releases/tag/v1.9.0
+          Contact: euconcego@gmail.com
+
+          ------------------------------------------------------------
+
+          FRANÇAIS
+
+          Fichiers inclus dans ce paquet
+          - Dino.Crawler_1.9.0_x64-setup.exe : installateur de Dino Crawler v1.9.0.
+          - Ce README : instructions et informations de sécurité en portugais, anglais et français.
+
+          Installation et lancement
+          1. Lancez l’installateur et suivez les instructions à l’écran. L’installation concerne l’utilisateur Windows actuel.
+          2. Le jeu utilise le runtime Microsoft Edge WebView2. S’il n’est pas disponible sur votre ordinateur, installez le runtime officiel de Microsoft puis relancez l’installateur.
+          3. Lancez Dino Crawler depuis son raccourci ou le menu Démarrer.
+          4. Choisissez Português (Brasil), English ou Français dans le menu des langues.
+
+          Désinstallation
+          Désinstallez Dino Crawler dans Paramètres Windows > Applications > Applications installées. L’application sera supprimée ; les données de jeu enregistrées par le navigateur WebView peuvent rester dans le profil Windows.
+
+          Sécurité et signature
+          Cet installateur n’est pas signé numériquement ; Windows peut afficher un avertissement indiquant un éditeur inconnu. Microsoft Defender a analysé l’installateur pendant la compilation et n’a détecté aucune menace lors de cette analyse ; l’application a également réussi un test automatique de démarrage. L’utilisateur a par ailleurs confirmé avoir testé le jeu et que tout fonctionne comme prévu. Ces vérifications et ce test ne constituent pas une garantie absolue de sécurité et ne remplacent pas des tests sur toutes les configurations Windows.
+
+          Le jeu et son interface prennent en charge le portugais du Brésil, l’anglais et le français. L’application Windows est empaquetée avec Tauri. Le code source et les autres fichiers d’installation ne sont pas inclus dans ce ZIP.
+
+          Jouer sur le web : https://concego.github.io/DinoCrawler/
+          Code source : https://github.com/concego/DinoCrawler/tree/v1.9.0
+          Release : https://github.com/concego/DinoCrawler/releases/tag/v1.9.0
+          Contact : euconcego@gmail.com
+          README
+          sed -i 's/^          //' package/README-WINDOWS-v1.9.0.txt
+      - name: Create and verify ZIP
+        run: |
+          cd package
+          zip -9 ../Dino.Crawler.v1.9.0.Windows.Tauri.zip Dino.Crawler_1.9.0_x64-setup.exe README-WINDOWS-v1.9.0.txt
+          cd ..
+          unzip -t Dino.Crawler.v1.9.0.Windows.Tauri.zip
+          unzip -l Dino.Crawler.v1.9.0.Windows.Tauri.zip
+      - name: Upload ZIP to release v1.9.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v1.9.0 Dino.Crawler.v1.9.0.Windows.Tauri.zip --repo concego/DinoCrawler --clobber
