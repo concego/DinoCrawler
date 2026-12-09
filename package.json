@@ -1,0 +1,45 @@
+{
+  "name": "dino-crawler",
+  "version": "1.9.0",
+  "description": "Dino Crawler — accessible retro roguelike",
+  "main": "main.js",
+  "author": "Eu Concego Jogar",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "45.2.1",
+    "electron-builder": "26.0.12"
+  },
+  "scripts": {
+    "dist:win": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "com.euconcegojogar.dinocrawler",
+    "productName": "Dino Crawler",
+    "artifactName": "Dino.Crawler.${version}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "audio/**/*",
+      "icon192.png",
+      "icon512.png",
+      "manifest.json",
+      "README-WINDOWS-v1.9.0.txt"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    }
+  }
+}

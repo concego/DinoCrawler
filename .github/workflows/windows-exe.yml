@@ -1,0 +1,62 @@
+name: Build Windows executable v1.9.0
+on:
+  push:
+    branches: [build/windows-v1.9.0]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run dist:win
+      - name: Verify executable exists
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist -Filter '*.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'Portable EXE was not produced.' }
+          "EXE=$($exe.FullName)" >> $env:GITHUB_ENV
+      - name: Scan executable with Microsoft Defender
+        shell: pwsh
+        run: |
+          $scanStarted = Get-Date
+          Start-MpScan -ScanType CustomScan -ScanPath $env:EXE
+          $hits = Get-MpThreatDetection | Where-Object { $_.InitialDetectionTime -ge $scanStarted -and ($_.Resources -join ';') -like "*$env:EXE*" }
+          if ($hits) { $hits | Format-List *; throw 'Microsoft Defender reported a detection for the generated EXE.' }
+          'Microsoft Defender scan: no detections for this build.' | Set-Content dist/README-WINDOWS-v1.9.0.txt -Encoding utf8
+      - name: Smoke test executable startup
+        shell: pwsh
+        run: |
+          $proc = Start-Process -FilePath $env:EXE -PassThru
+          Start-Sleep -Seconds 12
+          $proc.Refresh()
+          if ($proc.HasExited) { throw "The executable exited during startup (code $($proc.ExitCode))." }
+          $null = $proc.CloseMainWindow()
+          Start-Sleep -Seconds 3
+          $proc.Refresh()
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          'Windows startup smoke test: passed.' | Add-Content dist/README-WINDOWS-v1.9.0.txt -Encoding utf8
+      - name: Add release security note
+        shell: pwsh
+        run: |
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dino-Crawler-v1.9.0-Windows-x64
+          path: |
+            dist/*.exe
+            dist/README-WINDOWS-v1.9.0.txt
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish executable and README to v1.9.0 release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.9.0
+          files: |
+            dist/*.exe
+            dist/README-WINDOWS-v1.9.0.txt
+          fail_on_unmatched_files: true
