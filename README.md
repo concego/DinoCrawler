@@ -2,6 +2,8 @@
 
 > **GMTK Game Jam 2026 — Tema: Built to Scale**
 
+> **Versão web atual: 1.9.0** — inclui francês e estrutura modular para interface, jogo, idiomas e galeria.
+
 Um roguelike ASCII / PWA (Progressive Web App) focado em **inclusão digital**: projetado para ser jogado por pessoas cegas e videntes em pé de igualdade, sem concessões de conteúdo para nenhum dos lados.
 
 ---
@@ -98,7 +100,7 @@ O Dino Crawler foi construído seguindo os princípios de **Inclusão Digital** 
 - **Web Audio API:** Sons distintos para terreno, combate, O2 baixo, laser, fogueira e stun — jogo completamente jogável sem visão.
 - **D-Pad:** Botões de movimento nomeados (ex: `NORTE ↑`) para toque e TalkBack.
 - **Atalhos de status sem turno:** O/H/P/C permitem consultar recursos sem penalidade de jogo.
-- **Bilíngue:** Suporte completo PT-BR e EN, alternável na tela inicial.
+- **Trilíngue:** Português (Brasil), inglês e francês, alternáveis na tela inicial. As mensagens de jogo, anúncios de acessibilidade e textos da galeria também acompanham o idioma selecionado.
 
 ---
 
@@ -130,7 +132,7 @@ O maior risco é o acúmulo de dinos nas fases finais. Os bolsões de O2 são su
 
 ## 🚀 Jogar
 
-**[https://concego.github.io/DinoCrawler/](https://concego.github.io/DinoCrawler/)**
+**[Jogar Dino Crawler](https://concego.github.io/DinoCrawler/)**
 
 ---
 

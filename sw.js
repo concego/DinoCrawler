@@ -1,7 +1,16 @@
-const CACHE = 'dinocrawler-v8';
+const CACHE = 'dinocrawler-v9-french-modular';
 const ASSETS = [
   '/DinoCrawler/',
   '/DinoCrawler/index.html',
+  '/DinoCrawler/css/game.css',
+  '/DinoCrawler/js/locales.js',
+  '/DinoCrawler/js/gallery-data.js',
+  '/DinoCrawler/js/game-state.js',
+  '/DinoCrawler/js/gallery.js',
+  '/DinoCrawler/js/interface.js',
+  '/DinoCrawler/js/world.js',
+  '/DinoCrawler/js/actions.js',
+  '/DinoCrawler/js/accessibility.js',
   '/DinoCrawler/manifest.json',
   '/DinoCrawler/icon192.png',
   '/DinoCrawler/icon512.png',
